@@ -1,5 +1,3 @@
-form-handler-bundle
-===================
 > For the legacy handlers, see the [Legacy Readme](../Legacy-Readme). For migration help, see the [Migration towards 2.x](../Migration-towards-2.x).
 
 The form handlers are designed to enhance the developer experience (DX) when working with Symfony forms. It makes the controllers simpler by moving the form success and failure flows to a separate class.
