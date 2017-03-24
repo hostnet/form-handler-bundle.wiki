@@ -161,6 +161,12 @@ The factory will retrieve the correct handler by the class name. This means that
 
 >*Note*: You cannot have multiple form handler services that use the same class, since the factory cannot find the correct service for it.
 
+## Request flow
+
+![](http://www.plantuml.com/plantuml/png/bLFDZi8W4Bxp51pNGrzWi_6WIUFUZFe2ICSkIGL3gSQtTz2bfMMeyJRX-vcPRuAGJbs50xussbdJD63PKF9YoJT2LrYMGZfZx_oRImie-5em4RHZ2cDieXbSTb2hrZrjQd27-uNo2QIfpKzH99GAikhy5DXTmotfEzCFTufIYO1-vtIG7YBpn1d-dXK641f7yAfJJPMTz1_jTT500I8yVTo_se4z2Gd-a4QVLDrPwWOZBjLdJ9ZTuEYhQCs08BSqzhplZcVbjjP8Q5kJh4nGfaP-B8esbqzwBoevUhxBgyQLA3mVkD7xJdeMgSk7-scNKgW6p_fXbpIHp8spSRzpY71IJtynoZT-6bGF)
+
+The above sequence diagram show the internal flow through the components. It illustrates how the type is used and when each method is used.
+
 # Advanced features
 It is also possible to use the `ActionSubscriberInterface` to subscribe to the success and failure flows instead of using callables. This uses the subscriber interface.
 
