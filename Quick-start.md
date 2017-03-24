@@ -1,4 +1,4 @@
-> If you are familiar with the Symfony form component, these examples will seem very familiar. This is by design, the form handlers are designed to be symmetrical to the form types in the way they are used and configured.
+> *Note*: If you are familiar with the Symfony form component, these examples will seem very familiar. This is by design, the form handlers are designed to be symmetrical to the form types in the way they are used and configured.
 
 In order to use the form handler, simply create a service that contains your form information. A simple example would be:
 ```php
