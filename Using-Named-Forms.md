@@ -27,4 +27,4 @@ final class EditUserFormHandler implements HandlerTypeInterface
 }
 ```
 
-This will internally call the `FormFactoryInterface::createNamed()` method with the name instead of the regular `FormFactoryInterface::create()`. This way symfony can better tell which form was submitted.
+This will internally call the `FormFactoryInterface::createNamed()` method with the name instead of the regular `FormFactoryInterface::create()`. This way Symfony can better tell which form was submitted.
