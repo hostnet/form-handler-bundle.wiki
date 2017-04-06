@@ -60,6 +60,7 @@ use App\FormType\EditUserType;
 use Doctrine\ORM\EntityManagerInterface;
 use Hostnet\Component\FormHandler\HandlerConfigInterface;
 use Hostnet\Component\FormHandler\HandlerTypeInterface;
+use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
@@ -103,7 +104,7 @@ final class EditUserFormHandler implements HandlerTypeInterface
 
             $this->flash_bag->add('success', 'The user has been updated.');
 
-            return $this->url_generator->generate('app.user-list');
+            return new RedirectResponse($this->url_generator->generate('app.user-list'));
         });
     }
 }
