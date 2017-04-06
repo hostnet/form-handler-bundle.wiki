@@ -7,53 +7,71 @@ To do so, your handler need to also implement the `ActionSubscriberInterface` wh
 A simple example of a HandlerType which implements the `ActionSubscriberInterface` is shown below.
 ```php
 <?php
+namespace App\FormHandler;
+
+use App\Entity\Account;
+use App\FormType\EditUserType;
+use Doctrine\ORM\EntityManagerInterface;
 use Hostnet\Component\FormHandler\ActionSubscriberInterface;
 use Hostnet\Component\FormHandler\HandlerActions;
 use Hostnet\Component\FormHandler\HandlerConfigInterface;
 use Hostnet\Component\FormHandler\HandlerTypeInterface;
-use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
-class MyFormHandler implements HandlerTypeInterface, ActionSubscriberInterface
+final class EditUserFormHandler implements HandlerTypeInterface, ActionSubscriberInterface
 {
-    private $router;
+    private $em;
+    private $token_storage;
+    private $flash_bag;
+    private $url_generator;
 
-    public function __construct(RouterInterface $router)
-    {
-        $this->router = $router;
+    public function __construct(
+        EntityManagerInterface $em,
+        TokenStorageInterface  $token_storage,
+        FlashBagInterface      $flash_bag,
+        UrlGeneratorInterface  $url_generator
+    ) {
+        $this->em            = $em;
+        $this->token_storage = $token_storage;
+        $this->flash_bag     = $flash_bag;
+        $this->url_generator = $url_generator;
     }
 
-    /** {@inheritdoc} */
     public function configure(HandlerConfigInterface $config)
     {
-        $config->setType(MyFormType::class);
+        $config->setType(EditUserType::class);
         $config->registerActionSubscriber($this);
     }
 
-    /** {@inheritdoc} */
     public function getSubscribedActions()
     {
+        // all possible actions to subscribe to
         return [
             HandlerActions::SUCCESS => 'onSuccess',
             HandlerActions::FAILURE => 'onFailure',
         ];
     }
 
-    public function onSuccess(MyFormData $data, FormInterface $form, Request $request)
+    public function onSuccess(Account $user)
     {
-        // do something with the form data, like setting some data in the user
-        $data->getUser()->setUsername($data->getUsername());
+        $by = $this->token_storage->getToken()->getUsername();
 
-        // ...
-        
-        return new RedirectResponse($this->router->generate('my-route'));
+        $log = new ActionLog($user, $by, 'Updated the user account.');
+
+        $this->em->persist($log);
+        $this->em->flush();
+
+        $this->flash_bag->add('success', 'The user has been updated.');
+
+        return new RedirectResponse($this->url_generator->generate('app.user-list'));
     }
 
-    public function onFailure(MyFormData $data, FormInterface $form, Request $request)
+    public function onFailure()
     {
-        $request->getSession()->getFlashBag()->add('error', 'Something was wrong');
+        $this->flash_bag->add('error', 'Something went wrong.');
     }
 }
 ```
