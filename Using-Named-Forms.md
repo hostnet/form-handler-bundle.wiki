@@ -1,4 +1,4 @@
-In some cases you might want to create a [named form](http://api.symfony.com/master/Symfony/Component/Form/FormFactory.html#method_createNamed). The formhandlers support this by also configuring a name.
+In some cases you might want to create a [named form](http://api.symfony.com/master/Symfony/Component/Form/FormFactory.html#method_createNamed). The form handlers support this by also configuring a name.
 
 ```php
 <?php
