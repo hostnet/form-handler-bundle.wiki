@@ -11,7 +11,10 @@ final class MyFormHandler implements HandlerTypeInterface
     public function configure(HandlerConfigInterface $config)
     {
         $config->setType(MyType::class);
+
+        // to allow the same form on the same page multiple times
         $config->setName('my_custom_form_name');
+
         $config->onSuccess(function ($data) {
             // ...
         });
