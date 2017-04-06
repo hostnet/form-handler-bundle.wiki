@@ -9,5 +9,6 @@ Migration
 
 Documentation
 -------------
-* [[Getting Started With Form Handlers|getting-started-with-form-handlers]]
-* [[Using the action subscribers|Using-the-action-subscribers]]
+* [[Getting Started With Form Handlers|Getting-Started-With-Form-Handlers]]
+* [[Configuring Form Options|Configuring-Form-Options]]
+* [[Using the action subscribers|Using-The-Action-Subscribers]]
