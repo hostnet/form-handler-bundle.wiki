@@ -1,0 +1,22 @@
+In some cases you might want to create a [named form](http://api.symfony.com/master/Symfony/Component/Form/FormFactory.html#method_createNamed). The formhandlers support this by also configuring a name.
+
+```php
+<?php
+namespace App\FormHandler;
+
+// use ...
+
+final class MyFormHandler implements HandlerTypeInterface
+{
+    public function configure(HandlerConfigInterface $config)
+    {
+        $config->setType(MyType::class);
+        $config->setName('my_custom_form_name');
+        $config->onSuccess(function ($data) {
+            // ...
+        });
+    }
+}
+```
+
+This will internally call the `FormFactoryInterface::createNamed()` method with the name instead of the regular `FormFactoryInterface::create()`.
