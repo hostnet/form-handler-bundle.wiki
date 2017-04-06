@@ -1,102 +1,158 @@
-> *Note*: If you are familiar with the Symfony form component, these examples will seem very familiar. This is by design, the form handlers are designed to be symmetrical to the form types in the way they are used and configured.
+If you are familiar with the Symfony form component, these examples will seem very familiar, this is by design. Form handler types are designed to be symmetrical to form types in the way they are used and configured. To get started, it's a good idea to have a sense of what it looks like with _and_ without form handlers. Form handlers will reduce the amount of code in controllers by moving it to a separate class.
 
-In order to use the form handler, simply create a service that contains your form information. A simple example would be:
+In the following example, a user account would be updated and a log would be stored accordingly. This example isn't a fat controller, but even this controller can be trimmed down.
+
 ```php
 <?php
+namespace App\Controller;
+
+use App\Entity\Account;
+use App\Entity\ActionLog;
+use App\FormType\EditUserType;
+use Symfony\Bundle\FrameworkBundle\Controller\Controller;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Annotation\Route;
+use Symfony\Component\Security\Core\User\UserInterface;
+
+class EditUserController extends Controller
+{
+    /**
+     * @Route("/edit-user/{id}/", name="app.edit-user")
+     */
+    public function editUserAction(Request $request, Account $account, UserInterface $user)
+    {
+        $form = $this->createForm(EditUserType::class);
+
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $log = new ActionLog($user, $user->getUsername(), 'Updated the user account.');
+
+            $em = $this->getDoctrine()->getManager();
+
+            $em->persist($log);
+            $em->flush();
+
+            $this->addFlash('success', 'The user has been updated.');
+
+            return $this->redirectToRoute('app.user-list');
+        }
+
+        return $this->renderView('edit_user.html.twig', [
+            'form' => $form->createView(),
+        ]);
+    }
+}
+```
+
+Creating A Handler Type
+-----------------------
+Rewriting your code to work with form handlers, you require a new class which implements the `Hostnet\Component\FormHandler\HandlerTypeInterface`. This class will implement a configure method, which is required to set the form type to use. Besides of that, you're free to configure it as you please.
+
+
+In the given example, you only need to configure the form type and what should be done when the form is submitted and valid.
+
+```php
+<?php
+namespace App\FormHandler;
+
+use App\FormType\EditUserType;
+use Doctrine\ORM\EntityManagerInterface;
 use Hostnet\Component\FormHandler\HandlerConfigInterface;
 use Hostnet\Component\FormHandler\HandlerTypeInterface;
-use Symfony\Component\Form\FormInterface;
-use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\RouterInterface;
+use Symfony\Component\HttpFoundation\Session\Flash\FlashBagInterface;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 
-class MyFormHandler implements HandlerTypeInterface
+final class EditUserFormHandler implements HandlerTypeInterface
 {
-    private $router;
+    private $em;
+    private $token_storage;
+    private $flash_bag;
+    private $url_generator;
 
-    public function __construct(RouterInterface $router)
-    {
-        $this->router = $router;
+    public function __construct(
+        EntityManagerInterface $em,
+        TokenStorageInterface  $token_storage,
+        FlashBagInterface      $flash_bag,
+        UrlGeneratorInterface  $url_generator
+    ) {
+        $this->em            = $em;
+        $this->token_storage = $token_storage;
+        $this->flash_bag     = $flash_bag;
+        $this->url_generator = $url_generator;
     }
 
-    /** {@inheritdoc} */
     public function configure(HandlerConfigInterface $config)
     {
-        $config->setType(MyFormType::class);
+        // this will tell the form component to use this form type
+        // to generate the related form and configured data_class
+        $config->setType(EditUserType::class);
 
-        $config->onSuccess(function(MyFormData $data, FormInterface $form, Request $request) {
-            // do something with the form data, like setting some data in the user
-            $data->getUser()->setUsername($data->getUsername());
-    
-            // ...
-            
-            return new RedirectResponse($this->router->generate('my-route'));
+        // Can be any type of callable. The arguments are always
+        //  - The data object
+        //  - The FormInterface built based on the type given above
+        //  - The Request object used for the form
+        $config->onSuccess(function (Account $user) {
+            $by = $this->token_storage->getToken()->getUsername();
+
+            $log = new ActionLog($user, $by, 'Updated the user account.');
+
+            $this->em->persist($log);
+            $this->em->flush();
+
+            $this->flash_bag->add('success', 'The user has been updated.');
+
+            return $this->url_generator->generate('app.user-list');
         });
-        // Also a failure branch can be added using:
-        // $config->onFailure(/* ... */);
     }
 }
 ```
 
->*Note*: Handlers are stateless. Which means that if you need to pass additional data (like the user) to the handler, you need to set this in the data object. For more information see [the definition of a Data Transfer Object (DTO)](https://en.wikipedia.org/wiki/Data_transfer_object).
+To let the form handler bundle know about this handler, it has to be tagged with a `form.handler` tag. As your class has dependencies, the service definition could look like this:
 
-
-Then create a service and tag it with form.handler
-```yaml
-my_form.handler:
-    class: MyFormHandler
-    arguments:
-        - "@router"
-    tags:
-        - { name: form.handler }
+```yml
+services:
+    app.form_handler.edit_username:
+        class: App\FormHandler\EditUserFormHandler
+        arguments:
+            - "@doctrine.orm.entity_manager"
+            - "@security.token_storage"
+            - "@session.flash_bag"
+            - "@router"
+        tags:
+            - { name: form.handler }
 ```
 
-And in your controller you can use the handler like:
+Updating the Controller
+-----------------------
+
+Now that is defined which actions should be taken upon a successful form submission with valid data, it can be removed from the controller. 
+
 ```php
 <?php
-use Hostnet\Component\FormHandler\HandlerFactoryInterface;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Route;
-use Sensio\Bundle\FrameworkExtraBundle\Configuration\Template;
-use Symfony\Component\HttpFoundation\RedirectResponse;
+namespace App\Controller;
+
+use App\Entity\Account;
+use App\FormHandler\EditUserFormHandler;
+use Symfony\Bundle\FrameworkBundle\Controller\Controller;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\Routing\Annotation\Route;
 
-class MyController
+class EditUserController extends Controller
 {
-    private $handler_factory;
-
-    public function __construct(HandlerFactoryInterface $handler_factory)
-    {
-        $this->handler_factory = $handler_factory;
-    }
-
     /**
-     * @Route("/your-route", name="route-name")
-     * @Template()
-    */
-    public function formAction(Request $request, MyEntityUser $user)
+     * @Route("/edit-user/{id}/", name="app.edit-user")
+     */
+    public function editUserAction(Request $request, Account $account)
     {
-        $handler = $this->handler_factory->create(MyFormHandler::class);
-        $data    = new MyFormData();
-        $data->setUser($user);
-        
-        if (($response = $handler->handle($request, $data)) instanceof RedirectResponse) {
+        $handler = $this->get('hostnet.form_handler.factory')->create(EditUserFormHandler::class);
+
+        if (($response = $handler->handle($request, $account)) instanceof RedirectResponse) {
             return $response;
         }
-        
-        // regular or in-valid flow
-        return [
-            'form' => $handler->getForm()->createView()
-        ];
+
+        return $this->renderView('edit_user.html.twig', ['form' => $handler->getForm()->createView());
     }
 }
 ```
-
-The factory will retrieve the correct handler by the class name. This means that you do not have to inject the service yourself.
-
->*Note*: You cannot have multiple form handler services that use the same class, since the factory cannot find the correct service for it.
-
-## Request flow
-
-![](http://www.plantuml.com/plantuml/png/bLFDZi8W4Bxp51pNGrzWi_6WIUFUZFe2ICSkIGL3gSQtTz2bfMMeyJRX-vcPRuAGJbs50xussbdJD63PKF9YoJT2LrYMGZfZx_oRImie-5em4RHZ2cDieXbSTb2hrZrjQd27-uNo2QIfpKzH99GAikhy5DXTmotfEzCFTufIYO1-vtIG7YBpn1d-dXK641f7yAfJJPMTz1_jTT500I8yVTo_se4z2Gd-a4QVLDrPwWOZBjLdJ9ZTuEYhQCs08BSqzhplZcVbjjP8Q5kJh4nGfaP-B8esbqzwBoevUhxBgyQLA3mVkD7xJdeMgSk7-scNKgW6p_fXbpIHp8spSRzpY71IJtynoZT-6bGF)
-
-The above sequence diagram show the internal flow through the components. It illustrates how the type is used and when each method is used.
