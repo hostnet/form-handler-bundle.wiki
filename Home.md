@@ -1,4 +1,4 @@
- * [[Quick start|Quick start]]
+ * [[Getting Started With Form Handlers|getting-started-with-form-handlers]]
    * [[Installation|Installation]]
    * [[Using the action subscribers|Using-the-action-subscribers]]
  * [[Legacy Readme for 1.1 and below|Legacy-Readme]]
