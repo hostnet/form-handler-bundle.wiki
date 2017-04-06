@@ -1,5 +1,6 @@
-In some cases you might want to create a [named form](http://api.symfony.com/master/Symfony/Component/Form/FormFactory.html#method_createNamed). The form handlers support this by also configuring a name.
+In some cases you might want to create a [named form](http://api.symfony.com/master/Symfony/Component/Form/FormFactory.html#method_createNamed). The form handlers support this by also configuring a name. This is useful if you have the same form twice on a page and want to be able to differentiate them.
 
+You can do this as follows:
 ```php
 <?php
 namespace App\FormHandler;
@@ -26,4 +27,4 @@ final class EditUserFormHandler implements HandlerTypeInterface
 }
 ```
 
-This will internally call the `FormFactoryInterface::createNamed()` method with the name instead of the regular `FormFactoryInterface::create()`.
+This will internally call the `FormFactoryInterface::createNamed()` method with the name instead of the regular `FormFactoryInterface::create()`. This way symfony can better tell which form was submitted.
