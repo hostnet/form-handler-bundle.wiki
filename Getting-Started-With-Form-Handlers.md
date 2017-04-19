@@ -153,7 +153,7 @@ class EditUserController extends Controller
             return $response;
         }
 
-        return $this->renderView('edit_user.html.twig', ['form' => $handler->getForm()->createView());
+        return $this->renderView('edit_user.html.twig', ['form' => $handler->getForm()->createView()]);
     }
 }
 ```
