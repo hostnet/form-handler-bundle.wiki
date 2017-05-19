@@ -6,6 +6,7 @@ Documentation
 -------------
 * [[Getting Started With Form Handlers|Getting-Started-With-Form-Handlers]]
 * [[Configuring Form Options|Configuring-Form-Options]]
+* [[Using the onSucces and onFailure|Using-the-onSucces-and-onFailure]]
 * [[Using Data Transfer Objects|Using-Data-Transfer-Objects]]
 * [[Using the Action Subscribers|Using-the-Action-Subscribers]]
 * [[Using Named Forms|Using-Named-Forms]]
