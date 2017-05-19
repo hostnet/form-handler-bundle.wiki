@@ -1,4 +1,4 @@
-In some cases you might want to the use `ActionSubscriberInterface` instead of registering your `onSuccess` and `onFailure` callbacks. This provides a more traditional form handler and allows for easier unit testing of your code.
+In some cases you might want to the use `ActionSubscriberInterface` instead of registering your `onSuccess` and `onFailure` callbacks. This provides a more traditional form handler and allows for easier unit testing of your code. Internally we do not differentiate between ways of registering, so [[they have the same signature as te callbacks|Using-the-onSucces-and-onFailure]].
 
 To do so, your handler need to also implement the `ActionSubscriberInterface` which requires a single static method called `::getSubscribedActions()`. This method returns an array indexed by action names and whose values are the method name to call.
 
