@@ -109,6 +109,7 @@ final class EditUserFormHandler implements HandlerTypeInterface
     }
 }
 ```
+> For more information on the `onSuccess` and `onFailure` callbacks, see [[Using the onSucces and onFailure|Using-the-onSucces-and-onFailure]].
 
 To let the form handler bundle know about this handler, it has to be tagged with a `form.handler` tag. As your class has dependencies, the service definition could look like this:
 
