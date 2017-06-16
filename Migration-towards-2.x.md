@@ -3,6 +3,7 @@ Migration guide
 If you are planning on migrating to the new form handler structure, this guide will help to migrate a bit smoother. First of all, what has changed?
 
 * A new namespace; `Hostnet\Component\FormHandler` which contains the new structure.
+* A new bundle name; use `Hostnet\Bundle\FormHandlerBundle\HostnetFormHandlerBundle` in your `AppKernel`.
 * Introduction of the `HandlerFactory` for creating handlers instead of `SimpleFormProvider` for dealing with handlers.
 * Handlers are now stateless.
 * Ability to typehint the form data properly.
