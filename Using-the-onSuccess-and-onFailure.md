@@ -2,9 +2,10 @@ The `onSuccess` and `onFailure` callback can be used to process the submitted da
 
 The signature for both these callbacks is:
 ```php
-function (mixed $data, FormInterface $form, Request $request): void
-{
-}
+use Symfony\Component\Form\FormInterface;
+use Symfony\Component\HttpFoundation\Request;
+
+function (mixed $data, FormInterface $form, Request $request): void;
 ```
 
 However, since these are callbacks and passing additional arguments is allowed in PHP you will most likely only need the `$data` parameter.
